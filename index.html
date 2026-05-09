@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maxion Automation | Visitor Lead Scanner</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    :root {
+      /* Color Palette - Orange, Black, Dark Grey */
+      --primary: #f97316;
+      --primary-dark: #ea580c;
+      --primary-light: #fb923c;
+      --secondary: #000000;
+      --accent: #f97316;
+
+      /* Backgrounds - Dark Theme */
+      --bg-body: #0a0a0a;
+      --bg-card: rgba(24, 24, 27, 0.9);
+      --bg-gradient: radial-gradient(circle at top, #18181b 0%, #000000 100%);
+
+      /* Text */
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-on-primary: #ffffff;
+
+      /* Shapes & Shadows */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.6), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.8), 0 4px 6px -2px rgba(0, 0, 0, 0.6);
+      --glass-border: rgba(255, 255, 255, 0.05);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #000;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding-bottom: 40px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* --- Animated Background --- */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+      filter: blur(80px);
+      border-radius: 50%;
+      animation: move 20s infinite alternate;
+    }
+
+    .blob-1 {
+      top: -10%;
+      left: -10%;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.2) 0%, rgba(0, 0, 0, 0) 70%);
+    }
+
+    .blob-2 {
+      bottom: -10%;
+      right: -10%;
+      animation-duration: 25s;
+      background: radial-gradient(circle, rgba(31, 41, 55, 0.4) 0%, rgba(0, 0, 0, 0) 70%);
+    }
+
+    .blob-3 {
+      top: 40%;
+      left: 50%;
+      animation-duration: 30s;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+    }
+
+    @keyframes move {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      33% {
+        transform: translate(100px, 100px) scale(1.2);
+      }
+
+      66% {
+        transform: translate(-50px, 150px) scale(0.8);
+      }
+
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* --- Header --- */
+    header {
+      background: var(--secondary);
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 3px solid var(--primary);
+    }
+
+    header h1 {
+      color: white;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* --- Container --- */
+    .container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* --- Cards --- */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+      color: var(--primary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 0.75rem;
+    }
+
+    .card-full {
+      grid-column: 1 / -1;
+    }
+
+    /* --- QR Scanner Customization --- */
+    #reader {
+      border: none !important;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #000;
+      color: #ffffff !important;
+    }
+
+    #reader * {
+      color: #ffffff !important;
+    }
+
+    #reader__dashboard_section_csr button {
+      background: var(--primary) !important;
+      border-radius: var(--radius-sm) !important;
+      padding: 8px 16px !important;
+      border: none !important;
+      color: white !important;
+      font-weight: 600 !important;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    /* --- Forms & Inputs --- */
+    pre {
+      background: #1e293b;
+      color: #f1f5f9;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      overflow: auto;
+      max-height: 200px;
+      font-family: 'Monaco', 'Consolas', monospace;
+    }
+
+    .enquiry-toggle {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 10px 20px;
+      background: #18181b;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    input[type="radio"]:checked+span {
+      color: var(--primary);
+    }
+
+    input[type="radio"] {
+      accent-color: var(--primary);
+    }
+
+    textarea {
+      width: 100%;
+      border: 1px solid #27272a;
+      background: #09090b;
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 100px;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+    }
+
+    /* --- Buttons --- */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button,
+    .btn-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      color: white;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+    }
+
+    .btn-secondary:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: #ef4444;
+    }
+
+    .btn-danger:hover {
+      background: #dc2626;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* --- Table Styling --- */
+    .table-container {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: #18181b;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1rem;
+      text-align: left;
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid #18181b;
+      color: var(--text-main);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #09090b;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-success {
+      background: rgba(249, 115, 22, 0.2);
+      color: #fb923c;
+    }
+
+    .badge-gray {
+      background: #27272a;
+      color: #a1a1aa;
+    }
+
+    /* --- Footer --- */
+    .footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-top: 2rem;
+    }
+
+    .glowing-line {
+      height: 2px;
+      width: 200px;
+      margin: 1rem auto;
+      background: linear-gradient(90deg, transparent, var(--primary), #3b82f6, var(--primary), transparent);
+      background-size: 200% 100%;
+      animation: glow-move 3s linear infinite;
+      box-shadow: 0 0 15px var(--primary);
+      border-radius: 2px;
+    }
+
+    .designer-credit {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--primary), #fb923c, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 14px;
+      margin-top: 0.5rem;
+      display: block;
+    }
+
+    @keyframes glow-move {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      100% {
+        background-position: 200% 50%;
+      }
+    }
+
+    /* --- Utilities --- */
+    .hidden {
+      display: none;
+    }
+
+    .flex-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mt-4 {
+      margin-top: 1rem;
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-animation">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <header>
+    <h1><i data-lucide="scan-line"></i> Maxion Automation – Visitor Lead Scanner</h1>
+  </header>
+
+  <div class="container">
+
+    <!-- SCANNER -->
+    <div class="card">
+      <div class="card-title">
+        <i data-lucide="qr-code"></i>
+        <h3>Scan Visitor QR</h3>
+      </div>
+      <div id="reader"></div>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px; text-align: center;">Align the vCard QR
+        within the frame</p>
+    </div>
+
+    <!-- RAW DATA -->
+    <div class="card">
+      <div class="card-title">
+        <i data-lucide="file-text"></i>
+        <h3>Scanned vCard Data</h3>
+      </div>
+      <pre id="raw">Waiting for scan...</pre>
+
+      <div class="mt-4">
+        <div class="card-title" style="border: none; margin-bottom: 0;">
+          <i data-lucide="help-circle"></i>
+          <h3>Enquiry Status</h3>
+        </div>
+        <div class="enquiry-toggle">
+          <label class="radio-label">
+            <input type="radio" name="enquiry" value="Yes">
+            <span>Yes</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="enquiry" value="No" checked>
+            <span>No</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- REQUIREMENT -->
+    <div class="card card-full hidden animate-fade-in" id="reqBox">
+      <div class="card-title">
+        <i data-lucide="message-square"></i>
+        <h3>Requirement / Enquiry Details</h3>
+      </div>
+      <textarea id="requirement"
+        placeholder="Enter detailed visitor requirements or specific inquiries here..."></textarea>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="card card-full">
+      <div class="card-title">
+        <i data-lucide="zap"></i>
+        <h3>Quick Actions</h3>
+      </div>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="sendWhatsApp()">
+          <i data-lucide="phone"></i> Send WhatsApp
+        </button>
+        <button class="btn-primary" onclick="sendEmail()">
+          <i data-lucide="mail"></i> Send Email
+        </button>
+        <button class="btn-secondary" onclick="saveVisitor()">
+          <i data-lucide="save"></i> Save to History
+        </button>
+      </div>
+    </div>
+
+    <!-- DATA MANAGEMENT -->
+    <div class="card card-full">
+      <div class="card-title">
+        <i data-lucide="database"></i>
+        <h3>Data Management</h3>
+      </div>
+      <div class="btn-group">
+        <button class="btn-outline" onclick="downloadExcel()">
+          <i data-lucide="download"></i> Download CSV
+        </button>
+        <button class="btn-outline" onclick="backupData()">
+          <i data-lucide="copy"></i> Backup JSON
+        </button>
+
+        <label class="btn-outline btn-label" style="cursor: pointer;">
+          <i data-lucide="upload"></i> Restore
+          <input type="file" accept=".json" class="hidden" onchange="restoreData(event)">
+        </label>
+
+        <button class="btn-danger" style="margin-left: auto;" onclick="clearAllData()">
+          <i data-lucide="trash-2"></i> Clear Database
+        </button>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="card card-full">
+      <div class="card-title">
+        <i data-lucide="history"></i>
+        <h3>Recent Visitors</h3>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Visitor Details</th>
+              <th>Organization</th>
+              <th>Contact</th>
+              <th>Enquiry</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div class="glowing-line"></div>
+    <span class="designer-credit">Designed by Vaishnavi Bhakare</span>
+    <p style="margin-top: 15px;">&copy; 2026 Maxion Automation Pvt Ltd</p>
+    <p style="margin-top: 5px; font-size: 10px;">Excellence in Automation Engineering</p>
+  </div>
+
+  <script>
+    // Initialize Icons
+    lucide.createIcons();
+
+    let scannedVcard = "";
+    let visitors = JSON.parse(localStorage.getItem("visitors") || "[]");
+
+    /* ---------- QR SCANNER ---------- */
+    const scanner = new Html5QrcodeScanner("reader", {
+      fps: 10,
+      qrbox: { width: 250, height: 250 },
+      aspectRatio: 1.0
+    });
+
+    scanner.render(txt => {
+      scannedVcard = txt;
+      document.getElementById("raw").innerText = txt;
+      // Visual feedback
+      document.getElementById("raw").style.borderColor = "var(--primary)";
+      setTimeout(() => {
+        document.getElementById("raw").style.borderColor = "transparent";
+      }, 1000);
+    });
+
+    /* ---------- ENQUIRY TOGGLE ---------- */
+    document.querySelectorAll('input[name="enquiry"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        const reqBox = document.getElementById("reqBox");
+        if (radio.value === "Yes" && radio.checked) {
+          reqBox.classList.remove("hidden");
+        } else {
+          reqBox.classList.add("hidden");
+        }
+      });
+    });
+
+    /* ---------- HELPERS ---------- */
+    function enquiryVal() {
+      return [...document.getElementsByName("enquiry")]
+        .find(r => r.checked)?.value || "No";
+    }
+
+    function parseVCard(v) {
+      const g = r => (v.match(r) || ["", ""])[1].trim();
+      return {
+        time: new Date().toLocaleString(),
+        name: g(/FN:(.*)/) || "Unknown",
+        org: g(/ORG:(.*)/) || "N/A",
+        phone: g(/TEL.*:(.*)/),
+        email: g(/EMAIL.*:(.*)/),
+        enquiry: enquiryVal(),
+        requirement: document.getElementById("requirement").value || ""
+      };
+    }
+
+    function buildMessage(v) {
+      return `Hello ${v.name},
+
+Greetings from Maxion Automation Pvt. Ltd.
+
+Thank you for visiting our stall at the Advantage Maharashtra Expo. It was a pleasure interacting with you.
+
+We specialize in delivering advanced robotic and automation solutions for Aluminium Die Casting, Foundry, Stamping, and Fabrication industries—covering robotic handling, CNC tending, extraction, deburring, deflashing, metal pouring, welding, and many more applications.
+
+Our focus is on enhancing quality, boosting productivity, and minimizing manual dependency.
+
+Please feel free to reach out if you have any requirements or inquiries—we would be happy to assist.
+
+Warm regards,
+Harshad Markad
+📞 +91 8432091100
+Maxion Automation Pvt. Ltd.`;
+    }
+
+    /* ---------- SAVE ---------- */
+    function saveVisitor() {
+      if (!scannedVcard) return alert("Please scan a QR code first");
+      const d = parseVCard(scannedVcard);
+
+      if (visitors.some(v => v.phone === d.phone && d.phone)) {
+        alert("This visitor is already in your history");
+        return;
+      }
+
+      visitors.unshift(d); // Add to top of list
+      localStorage.setItem("visitors", JSON.stringify(visitors));
+      render();
+
+      // Reset fields
+      document.getElementById("requirement").value = "";
+      document.getElementById("reqBox").classList.add("hidden");
+      document.querySelectorAll('input[name="enquiry"]')[1].checked = true;
+
+      alert("Visitor successfully saved to history");
+    }
+
+    /* ---------- RENDER ---------- */
+    function render() {
+      const t = document.getElementById("tableBody");
+      t.innerHTML = "";
+
+      if (visitors.length === 0) {
+        t.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 2rem; color: var(--text-muted);">No visitors saved yet</td></tr>`;
+        return;
+      }
+
+      visitors.forEach((v, i) => {
+        const enquiryBadge = v.enquiry === "Yes"
+          ? `<span class="badge badge-success">Yes</span>`
+          : `<span class="badge badge-gray">No</span>`;
+
+        t.innerHTML += `
+            <tr class="animate-fade-in">
+                <td style="color: var(--text-muted); font-size: 11px;">${v.time}</td>
+                <td>
+                    <div style="font-weight: 600;">${v.name}</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">${v.email || 'No email'}</div>
+                </td>
+                <td>${v.org}</td>
+                <td style="font-family: monospace;">${v.phone || 'N/A'}</td>
+                <td>${enquiryBadge}</td>
+                <td>
+                    <div class="btn-group">
+                        <button class="btn-primary btn-small" onclick="sendWhatsAppHistory(${i})" title="WhatsApp">
+                            <i data-lucide="phone" style="width:14px; height:14px;"></i>
+                        </button>
+                        <button class="btn-secondary btn-small" onclick="sendEmailHistory(${i})" title="Email">
+                            <i data-lucide="mail" style="width:14px; height:14px;"></i>
+                        </button>
+                        <button class="btn-danger btn-small" onclick="deleteVisitor(${i})" title="Delete">
+                            <i data-lucide="trash" style="width:14px; height:14px;"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>`;
+      });
+      lucide.createIcons();
+    }
+    render();
+
+    /* ---------- IMMEDIATE ACTIONS ---------- */
+    function sendWhatsApp() {
+      if (!scannedVcard) return alert("Scan QR first");
+      const v = parseVCard(scannedVcard);
+      window.open(`https://wa.me/91${v.phone}?text=${encodeURIComponent(buildMessage(v))}`);
+    }
+
+    function sendEmail() {
+      if (!scannedVcard) return alert("Scan QR first");
+      const v = parseVCard(scannedVcard);
+      openMail(v.email, v.name, v.enquiry);
+    }
+
+    /* ---------- HISTORY ACTIONS ---------- */
+    function sendWhatsAppHistory(index) {
+      const v = visitors[index];
+      if (!v) return;
+      window.open(`https://wa.me/91${v.phone}?text=${encodeURIComponent(buildMessage(v))}`);
+    }
+
+    function sendEmailHistory(index) {
+      const v = visitors[index];
+      if (!v || !v.email) return alert("Email not available for this visitor");
+      openMail(v.email, v.name, v.enquiry);
+    }
+
+    function deleteVisitor(index) {
+      if (!confirm("Are you sure you want to remove this visitor?")) return;
+      visitors.splice(index, 1);
+      localStorage.setItem("visitors", JSON.stringify(visitors));
+      render();
+    }
+
+    /* ---------- EMAIL ---------- */
+    function openMail(email, name, enq) {
+      const sub = "Thank you for visiting Maxion Automation Pvt Ltd";
+      const body = `Hello ${name},
+
+Greetings from Maxion Automation Pvt. Ltd.
+
+Thank you for visiting our stall at the Advantage Maharashtra Expo. It was a pleasure interacting with you.
+
+Warm regards,
+Harshad Markad
+📞 +91 8432091100
+Maxion Automation Pvt. Ltd.`;
+
+      window.location.href = `mailto:${email}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+    }
+
+    /* ---------- EXCEL ---------- */
+    function downloadExcel() {
+      if (!visitors.length) return alert("No data to download");
+      let csv = "Time,Name,Organization,Phone,Email,Enquiry,Requirement\n";
+      visitors.forEach(v => {
+        csv += `"${v.time}","${v.name}","${v.org}","${v.phone}","${v.email}","${v.enquiry}","${v.requirement.replace(/"/g, '""')}"\n`;
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "Maxion_Visitors_" + new Date().toISOString().split('T')[0] + ".csv";
+      a.click();
+    }
+
+    /* ---------- BACKUP / RESTORE ---------- */
+    function backupData() {
+      if (!visitors.length) return alert("No data to backup");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(visitors, null, 2)], { type: "application/json" })
+      );
+      a.download = "Maxion_Backup_" + Date.now() + ".json";
+      a.click();
+    }
+
+    function restoreData(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = x => {
+        try {
+          const data = JSON.parse(x.target.result);
+          if (Array.isArray(data)) {
+            visitors = data;
+            localStorage.setItem("visitors", JSON.stringify(visitors));
+            render();
+            alert("Database successfully restored!");
+          } else {
+            alert("Invalid backup file format");
+          }
+        } catch (err) {
+          alert("Error parsing backup file");
+        }
+      };
+      r.readAsText(f);
+    }
+
+    /* ---------- CLEAR ALL ---------- */
+    function clearAllData() {
+      if (!confirm("CRITICAL: Are you sure you want to permanently DELETE ALL visitor data?\n\nThis action cannot be undone.")) return;
+
+      visitors = [];
+      localStorage.removeItem("visitors");
+      render();
+      alert("Database cleared");
+    }
+  </script>
+
+</body>
+
+</html>
+dy>
+
+</html>
